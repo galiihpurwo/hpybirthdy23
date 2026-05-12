@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>HBD My Love - 23rd</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Sacramento&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        :root {
+            --primary: #fdf2f2;
+            --accent: #e2a0a0;
+            --text-dark: #333333;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            margin: 0;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-cursive { font-family: 'Sacramento', cursive; }
+
+        #heart-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(226, 160, 160, 0.15);
+        }
+
+        @keyframes flyUpAndFade {
+            0% { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+            20% { transform: translate(-50%, -30px) scale(1.1); opacity: 1; }
+            100% { transform: translate(-50%, -250px) scale(1); opacity: 0; }
+        }
+
+        .floating-message {
+            position: fixed;
+            pointer-events: none;
+            color: #d18e8e;
+            font-weight: 700;
+            z-index: 1000;
+            animation: flyUpAndFade 2.5s forwards cubic-bezier(0.2, 0.8, 0.2, 1);
+            text-shadow: 0 4px 15px rgba(255, 255, 255, 1);
+            white-space: nowrap;
+            left: 50%;
+        }
+
+        .floating-icon {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        #overlay {
+            z-index: 100;
+            transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hidden-content {
+            display: none;
+            opacity: 0;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .optimized-img {
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            object-fit: cover;
+            object-position: center top; 
+        }
+
+        #music-control {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(226, 160, 160, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(226, 160, 160, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(226, 160, 160, 0); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- YouTube player container — harus di dalam DOM, tersembunyi -->
+    <div style="position:fixed;top:-200px;left:-200px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;">
+        <div id="youtube-player"></div>
+    </div>
+
+    <!-- Overlay Pembuka -->
+    <div id="overlay" class="fixed inset-0 flex items-center justify-center bg-[#fff5f5]">
+        <div class="text-center p-8 max-w-md mx-4 animate__animated animate__fadeIn">
+            <div class="mb-6 text-7xl floating-icon">🎁</div>
+            <h1 class="font-serif text-3xl mb-4 text-gray-800">A message for you...</h1>
+            <p class="text-gray-500 mb-8">A little surprise for your special 23rd birthday.</p>
+            <button onclick="openWishes()" class="bg-[#e2a0a0] active:scale-95 text-white px-12 py-5 rounded-full font-semibold transition-all transform hover:scale-105 shadow-2xl uppercase tracking-widest text-sm">
+                Open Gift
+            </button>
+        </div>
+    </div>
+
+    <canvas id="heart-canvas"></canvas>
+
+    <!-- Tombol Kontrol Musik -->
+    <div id="music-control">
+        <button onclick="toggleMusic()" id="music-btn" class="bg-white/80 backdrop-blur-md p-3 rounded-full shadow-lg border border-pink-100 text-[#e2a0a0]">
+            <span id="music-icon">🎵</span>
+        </button>
+    </div>
+
+    <main id="main-content" class="hidden-content relative z-10">
+        
+        <!-- Hero Section -->
+        <section class="min-h-screen flex flex-col items-center justify-center text-center px-6">
+            <div class="animate__animated animate__fadeInDown">
+                <span class="inline-block px-5 py-2 rounded-full border border-[#e2a0a0] text-[#e2a0a0] text-xs tracking-[0.4em] uppercase mb-8">Happy Birthday</span>
+            </div>
+            <h2 class="font-serif text-6xl md:text-8xl text-gray-800 mb-4 animate__animated animate__fadeInUp">Beautiful 23</h2>
+            <p class="font-cursive text-5xl md:text-7xl text-[#e2a0a0] animate__animated animate__zoomIn">My Dearest One</p>
+            
+            <div class="mt-20 animate__animated animate__fadeIn animate__delay-1s">
+                <p class="text-gray-400 italic text-[10px] tracking-[0.3em] uppercase">Scroll to see more</p>
+                <div class="w-[1px] h-20 bg-gradient-to-b from-[#e2a0a0] to-transparent mx-auto mt-6"></div>
+            </div>
+        </section>
+
+        <!-- Story Section -->
+        <section class="max-w-5xl mx-auto px-6 py-24 space-y-32">
+            
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="relative group">
+                    <div class="absolute -inset-4 bg-[#e2a0a0] opacity-10 rounded-[2.5rem] rotate-2"></div>
+                    <img src="https://i.ibb.co.com/Kc5Kp3t5/Whats-App-Image-2026-05-12-at-22-02-01.jpg" 
+                         alt="Beautiful 23" 
+                         class="optimized-img relative rounded-3xl shadow-2xl w-full h-auto aspect-[3/4] border-8 border-white"
+                         onerror="this.src='https://placehold.co/600x800/fdf2f2/e2a0a0?text=Happy+Birthday'">
+                </div>
+                <div class="space-y-8">
+                    <h3 class="font-serif text-4xl text-gray-800 border-l-4 border-[#e2a0a0] pl-6">Twenty-Three.</h3>
+                    <p class="text-gray-600 leading-relaxed text-lg md:text-xl">
+                        This year, the number 23 is more than just a digit to me. It is a symbol of your growth, the kindness in your heart, and how incredibly lucky I am to have you by my side. With every passing second, I watch you bloom into an extraordinary woman.
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-morphism p-10 md:p-20 rounded-[3rem] text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-transparent via-[#e2a0a0] to-transparent"></div>
+                
+                <div class="max-w-3xl mx-auto space-y-12">
+                    <h3 class="font-serif text-4xl text-gray-800 mb-10">My Wishes & Prayers ✨</h3>
+                    
+                    <div class="space-y-12 text-gray-700 italic text-xl md:text-2xl leading-relaxed">
+                        <p class="animate-on-scroll">"May your laughter always be louder than your worries, and may your every step at twenty-three bring you closer to your biggest dreams."</p>
+                        <p class="animate-on-scroll">"I pray that every path you choose is filled with light, health, and a happiness that never fades away."</p>
+                        <p class="animate-on-scroll">"And I hope that I remain the lucky one who continues to celebrate every milestone and every year with you."</p>
+                    </div>
+
+                    <div class="pt-12">
+                        <span class="font-cursive text-6xl text-[#e2a0a0] block">I Love You Banyak-banyak.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Section -->
+            <div class="text-center py-20">
+                <div id="confetti-btn" onclick="celebrate(event)" class="cursor-pointer inline-block p-12 bg-white rounded-full shadow-2xl active:scale-90 transition-all duration-300 border border-pink-50 touch-manipulation">
+                    <p class="text-[10px] text-gray-400 mb-4 tracking-[0.2em] uppercase font-bold">Tap here for love!</p>
+                    <span class="text-6xl inline-block filter drop-shadow-lg">💖</span>
+                </div>
+            </div>
+
+        </section>
+
+        <footer class="py-24 text-center bg-white/40 backdrop-blur-md border-t border-pink-100">
+            <p class="text-gray-400 font-serif tracking-[0.4em] uppercase text-[10px] mb-6">Handcrafted with love</p>
+            <h2 class="font-cursive text-5xl text-[#e2a0a0]">Happy Birthday, Bbyyy!</h2>
+            <div class="mt-12 flex justify-center space-x-10">
+                <span class="text-3xl floating-icon" style="animation-delay: 0s">🌹</span>
+                <span class="text-3xl floating-icon" style="animation-delay: 0.5s">✨</span>
+                <span class="text-3xl floating-icon" style="animation-delay: 1s">🎂</span>
+            </div>
+            <div class="mt-16 text-[10px] text-gray-300 tracking-widest uppercase pb-4">
+                &copy; 2026 - galihprwo
+            </div>
+        </footer>
+    </main>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        // ─── Canvas / Hearts ───────────────────────────────────────────────
+        const canvas = document.getElementById('heart-canvas');
+        const ctx    = canvas.getContext('2d');
+        let hearts   = [];
+        let clickCount = 0;
+        let dpr      = window.devicePixelRatio || 1;
+
+        function resize() {
+            canvas.width  = window.innerWidth  * dpr;
+            canvas.height = window.innerHeight * dpr;
+            ctx.scale(dpr, dpr);
+            canvas.style.width  = window.innerWidth  + 'px';
+            canvas.style.height = window.innerHeight + 'px';
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Heart {
+            constructor(isBurst, x, y) {
+                this.isBurst = isBurst;
+                this.reset(x, y);
+            }
+            reset(x, y) {
+                this.x     = x   || Math.random() * window.innerWidth;
+                this.y     = y   || (this.isBurst ? y : window.innerHeight + 50);
+                this.size  = Math.random() * 10 + (this.isBurst ? 12 : 5);
+                this.speed = this.isBurst ? Math.random() * 6 + 3 : Math.random() * 1.5 + 0.5;
+                this.angle = this.isBurst ? Math.random() * Math.PI * 2 : 0;
+                this.vx    = this.isBurst ? Math.cos(this.angle) * this.speed : 0;
+                this.vy    = this.isBurst ? Math.sin(this.angle) * this.speed : -this.speed;
+                this.opacity = Math.random() * 0.5 + 0.3;
+                this.life  = 1.0;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.globalAlpha = this.isBurst ? this.opacity * this.life : this.opacity;
+                ctx.fillStyle   = '#e2a0a0';
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-this.size/2, -this.size/2, -this.size, this.size/3, 0, this.size);
+                ctx.bezierCurveTo( this.size,    this.size/3,  this.size/2, -this.size/2, 0, 0);
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                if (this.isBurst) {
+                    this.x  += this.vx;
+                    this.y  += this.vy;
+                    this.vy += 0.1;
+                    this.life -= 0.015;
+                } else {
+                    this.y += this.vy;
+                    this.x += Math.sin(this.y * 0.01) * 0.5;
+                    if (this.y < -50) this.reset();
+                }
+            }
+        }
+
+        function initBackgroundHearts() {
+            hearts = [];
+            for (let i = 0; i < 25; i++) hearts.push(new Heart(false));
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            hearts = hearts.filter(h => !(h.isBurst && h.life <= 0));
+            hearts.forEach(h => { h.update(); h.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        // ─── Music ─────────────────────────────────────────────────────────
+        let player        = null;
+        let apiReady      = false;
+        let isMusicPlaying = false;
+        let shouldPlayOnReady = false; // flag: minta main setelah API siap
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '1',
+                width:  '1',
+                videoId: 'jlfMHjylvGA',
+                playerVars: {
+                    autoplay:  0,
+                    controls:  0,
+                    rel:       0,
+                    showinfo:  0,
+                    mute:      0,
+                    origin:    window.location.origin
+                },
+                events: {
+                    onReady: function(event) {
+                        apiReady = true;
+                        // Kalau user sudah klik "Open Gift" sebelum API siap → langsung play
+                        if (shouldPlayOnReady) {
+                            startMusic();
+                        }
+                    },
+                    onError: function(e) {
+                        console.warn('YouTube error:', e.data);
+                    }
+                }
+            });
+        }
+
+        function startMusic() {
+            if (!player || !apiReady) return;
+            try {
+                player.unMute();
+                player.setVolume(70);
+                player.playVideo();
+                isMusicPlaying = true;
+                document.getElementById('music-icon').innerText = '🎵';
+                document.getElementById('music-control').classList.add('pulse-animation');
+            } catch(e) {
+                console.warn('Play error:', e);
+            }
+        }
+
+        function toggleMusic() {
+            if (!player || !apiReady) return;
+            if (isMusicPlaying) {
+                player.pauseVideo();
+                isMusicPlaying = false;
+                document.getElementById('music-icon').innerText = '🔇';
+                document.getElementById('music-control').classList.remove('pulse-animation');
+            } else {
+                startMusic();
+            }
+        }
+
+        // ─── Open Wishes ───────────────────────────────────────────────────
+        function openWishes() {
+            const overlay      = document.getElementById('overlay');
+            const mainContent  = document.getElementById('main-content');
+            const musicControl = document.getElementById('music-control');
+
+            // Coba langsung main; kalau API belum siap, set flag
+            if (apiReady && player) {
+                startMusic();
+            } else {
+                shouldPlayOnReady = true; // akan main begitu onReady terpanggil
+            }
+
+            overlay.style.opacity      = '0';
+            overlay.style.transform    = 'scale(1.1)';
+            overlay.style.pointerEvents = 'none';
+
+            setTimeout(() => {
+                overlay.style.display      = 'none';
+                mainContent.style.display  = 'block';
+                musicControl.style.display = 'block';
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+                    mainContent.classList.remove('hidden-content');
+                }, 50);
+                initBackgroundHearts();
+                animate();
+            }, 1000);
+        }
+
+        // ─── Celebrate ─────────────────────────────────────────────────────
+        function celebrate(e) {
+            clickCount++;
+            const rect    = e.currentTarget.getBoundingClientRect();
+            const centerX = rect.left + rect.width  / 2;
+            const centerY = rect.top  + rect.height / 2;
+            for (let i = 0; i < 20; i++) hearts.push(new Heart(true, centerX, centerY));
+            if (clickCount % 5 === 0) showSpecialMessage(centerX, centerY);
+        }
+
+        function showSpecialMessage(x, y) {
+            const msg = document.createElement('div');
+            msg.className = 'floating-message font-serif italic text-2xl md:text-3xl';
+            msg.innerText = 'lup you bby banyak banyak';
+            msg.style.top = (y - 50) + 'px';
+            document.body.appendChild(msg);
+            setTimeout(() => msg.remove(), 2500);
+        }
+
+        // ─── Scroll animation ──────────────────────────────────────────────
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate__animated', 'animate__fadeInUp');
+                    entry.target.style.opacity = '1';
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.animate-on-scroll').forEach(el => {
+            el.style.opacity = '0';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
